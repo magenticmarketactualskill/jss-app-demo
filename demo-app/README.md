@@ -65,6 +65,8 @@ This demo showcases:
 
 ### Running the Demo
 
+#### Option 1: Node.js (Recommended)
+
 1. **Clone and navigate to the demo directory:**
    ```bash
    cd demo-app
@@ -72,12 +74,12 @@ This demo showcases:
 
 2. **Start the development server:**
    ```bash
-   deno task dev
+   npm run dev
    ```
    
    Or run directly:
    ```bash
-   deno run --allow-net --allow-read --allow-write --watch server.ts
+   node server-node.js
    ```
 
 3. **Open your browser:**
@@ -85,12 +87,50 @@ This demo showcases:
    http://localhost:8000
    ```
 
+#### Option 2: Deno
+
+1. **Install Deno (if needed):**
+   ```bash
+   ./install-deno.sh
+   ```
+
+2. **Start the development server:**
+   ```bash
+   deno task dev
+   ```
+
+3. **Open your browser:**
+   ```
+   http://localhost:8000
+   ```
+
+#### TypeScript Development
+
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Compile TypeScript:**
+   ```bash
+   npm run build:ts
+   ```
+
+3. **Watch mode:**
+   ```bash
+   npm run build:ts:watch
+   ```
+
 ## 📁 Project Structure
 
 ```
 demo-app/
 ├── deno.json                 # Deno configuration and tasks
+├── package.json              # Node.js configuration and scripts
+├── tsconfig.json             # TypeScript configuration
 ├── server.ts                 # Deno HTTP server
+├── server-node.js            # Node.js HTTP server
+├── install-deno.sh           # Deno installation script
 ├── README.md                 # This file
 └── static/                   # Static web assets
     ├── index.html            # Main demo page
@@ -99,6 +139,11 @@ demo-app/
         ├── app.js            # Main application setup
         ├── jss-mock.js       # Mock JSS implementation
         ├── jss-store-mock.js # Mock JssStore implementation
+        ├── components/       # Reusable UI components
+        │   ├── task-form.ts  # TypeScript task form component
+        │   ├── task-form.js  # JavaScript task form component
+        │   ├── examples.js   # Component usage examples
+        │   └── README.md     # Component documentation
         └── controllers/      # Stimulus controllers
             ├── task-form-controller.js
             ├── state-display-controller.js

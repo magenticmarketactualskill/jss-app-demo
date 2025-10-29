@@ -119,43 +119,8 @@
         </ul>
 
         <!-- JSS Validation Demo -->
-        <div class="demo-section">
-            <h2>📋 JSS Validation Demo</h2>
-            <p>Create a task with SHACL validation:</p>
-            
-            <div data-controller="task-form">
-                <div class="form-group">
-                    <label for="title">Task Title *</label>
-                    <input type="text" id="title" data-task-form-target="title" placeholder="Enter task title">
-                    <div class="validation-error" data-task-form-target="titleError"></div>
-                </div>
-                
-                <div class="form-group">
-                    <label for="description">Description</label>
-                    <textarea id="description" data-task-form-target="description" placeholder="Task description"></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label for="priority">Priority *</label>
-                    <select id="priority" data-task-form-target="priority">
-                        <option value="">Select priority</option>
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                    </select>
-                    <div class="validation-error" data-task-form-target="priorityError"></div>
-                </div>
-                
-                <div class="form-group">
-                    <label for="dueDate">Due Date</label>
-                    <input type="date" id="dueDate" data-task-form-target="dueDate">
-                </div>
-                
-                <button data-action="click->task-form#validateAndSubmit">Create Task</button>
-                <button type="button" class="secondary" data-action="click->task-form#clear">Clear</button>
-            </div>
-            
-            <div data-task-form-target="successMessage" style="display: none;" class="success-message"></div>
+        <div id="task-form-container">
+            <!-- Task form will be rendered here by the TaskForm component -->
         </div>
 
         <!-- JssStore State Demo -->

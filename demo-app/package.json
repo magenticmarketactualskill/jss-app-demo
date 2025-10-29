@@ -5,9 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "node server-node.js",
-    "start": "node server-node.js"
+    "start": "node server-node.js",
+    "build:ts": "tsc",
+    "build:ts:watch": "tsc --watch",
+    "dev:ts": "npm run build:ts:watch & npm run dev"
   },
   "keywords": ["jss", "demo", "shacl", "validation", "state-management"],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "@types/node": "^20.0.0"
+  }
 }
