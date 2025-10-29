@@ -1,0 +1,15 @@
+[submodule "jss"]
+	path = jss
+	url = https://github.com/laquereric/jss.git
+[submodule "jss-store"]
+	path = jss-store
+	url = https://github.com/laquereric/jss-store.git
+[submodule "jss-juris-crud-component"]
+	path = jss-juris-crud-component
+	url = https://github.com/laquereric/jss-juris-crud-component.git
+[submodule "jss-state-stimulus"]
+	path = jss-state-stimulus
+	url = https://github.com/laquereric/jss-state-stimulus.git
+[submodule "jss-component-stimulus"]
+	path = jss-component-stimulus
+	url = https://github.com/laquereric/jss-component-stimulus.git
