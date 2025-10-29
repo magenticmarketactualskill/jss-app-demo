@@ -1,0 +1,13 @@
+{
+  "name": "jss-demo-app",
+  "version": "1.0.0",
+  "description": "Demo app showcasing the JSS ecosystem",
+  "type": "module",
+  "scripts": {
+    "dev": "node server-node.js",
+    "start": "node server-node.js"
+  },
+  "keywords": ["jss", "demo", "shacl", "validation", "state-management"],
+  "author": "",
+  "license": "MIT"
+}

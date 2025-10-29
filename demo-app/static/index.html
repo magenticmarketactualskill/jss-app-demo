@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSS Demo App - Task Manager</title>
+    <script type="importmap">
+    {
+        "imports": {
+            "@hotwired/stimulus": "https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.js"
+        }
+    }
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .demo-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+        .demo-section h2 {
+            margin-top: 0;
+            color: #555;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button.secondary {
+            background: #6c757d;
+        }
+        button.secondary:hover {
+            background: #545b62;
+        }
+        .task-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .task-item.completed {
+            border-left-color: #28a745;
+            opacity: 0.7;
+        }
+        .validation-error {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .success-message {
+            color: #28a745;
+            padding: 10px;
+            background: #d4edda;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .code-block {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 JSS Demo App - Task Manager</h1>
+        <p>This demo showcases the JSS ecosystem working together with Deno:</p>
+        <ul>
+            <li><strong>JSS</strong> - SHACL-based validation</li>
+            <li><strong>JssStore</strong> - State management</li>
+            <li><strong>JssComponentStimulus</strong> - Reactive components</li>
+            <li><strong>JssJurisCrudComponent</strong> - CRUD operations</li>
+        </ul>
+
+        <!-- JSS Validation Demo -->
+        <div class="demo-section">
+            <h2>📋 JSS Validation Demo</h2>
+            <p>Create a task with SHACL validation:</p>
+            
+            <div data-controller="task-form">
+                <div class="form-group">
+                    <label for="title">Task Title *</label>
+                    <input type="text" id="title" data-task-form-target="title" placeholder="Enter task title">
+                    <div class="validation-error" data-task-form-target="titleError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" data-task-form-target="description" placeholder="Task description"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="priority">Priority *</label>
+                    <select id="priority" data-task-form-target="priority">
+                        <option value="">Select priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                    <div class="validation-error" data-task-form-target="priorityError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="dueDate">Due Date</label>
+                    <input type="date" id="dueDate" data-task-form-target="dueDate">
+                </div>
+                
+                <button data-action="click->task-form#validateAndSubmit">Create Task</button>
+                <button type="button" class="secondary" data-action="click->task-form#clear">Clear</button>
+            </div>
+            
+            <div data-task-form-target="successMessage" style="display: none;" class="success-message"></div>
+        </div>
+
+        <!-- JssStore State Demo -->
+        <div class="demo-section">
+            <h2>🗄️ JssStore State Management Demo</h2>
+            <p>Current application state:</p>
+            <div class="code-block" data-controller="state-display" data-state-display-target="output">
+                Loading state...
+            </div>
+            <button data-action="click->state-display#refresh">Refresh State</button>
+        </div>
+
+        <!-- Task List (CRUD Demo) -->
+        <div class="demo-section">
+            <h2>📝 Task List (CRUD Operations)</h2>
+            <div data-controller="task-list" data-task-list-target="container">
+                Loading tasks...
+            </div>
+        </div>
+
+        <!-- Component Integration Demo -->
+        <div class="demo-section">
+            <h2>🔧 Component Integration Demo</h2>
+            <p>This section demonstrates how all components work together:</p>
+            <div class="code-block">
+// JSS validates data against SHACL shapes
+const TaskJss = await Jss.create('./task-shape.ttl');
+
+// JssStore manages application state
+JssStore.tasks.newTask({ title: '', priority: 'medium' });
+
+// Components react to state changes
+const task = TaskJss.to_jss(formData);
+JssStore.tasks.list.push(task);
+            </div>
+        </div>
+    </div>
+
+    <!-- Load our demo JavaScript modules -->
+    <script type="module" src="js/jss-mock.js"></script>
+    <script type="module" src="js/jss-store-mock.js"></script>
+    <script type="module" src="js/controllers/task-form-controller.js"></script>
+    <script type="module" src="js/controllers/state-display-controller.js"></script>
+    <script type="module" src="js/controllers/task-list-controller.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

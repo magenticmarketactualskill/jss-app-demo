@@ -1,0 +1,56 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ex: <http://example.org/> .
+
+ex:TaskShape
+    a sh:NodeShape ;
+    sh:targetClass ex:Task ;
+    sh:property [
+        sh:path ex:title ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minLength 1 ;
+        sh:maxLength 100 ;
+        sh:name "Title" ;
+        sh:description "The task title" ;
+    ] ;
+    sh:property [
+        sh:path ex:description ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:maxLength 500 ;
+        sh:name "Description" ;
+        sh:description "Optional task description" ;
+    ] ;
+    sh:property [
+        sh:path ex:priority ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "low" "medium" "high" ) ;
+        sh:name "Priority" ;
+        sh:description "Task priority level" ;
+    ] ;
+    sh:property [
+        sh:path ex:dueDate ;
+        sh:datatype xsd:date ;
+        sh:maxCount 1 ;
+        sh:name "Due Date" ;
+        sh:description "Optional due date" ;
+    ] ;
+    sh:property [
+        sh:path ex:completed ;
+        sh:datatype xsd:boolean ;
+        sh:maxCount 1 ;
+        sh:hasValue false ;
+        sh:name "Completed" ;
+        sh:description "Task completion status" ;
+    ] ;
+    sh:property [
+        sh:path ex:createdAt ;
+        sh:datatype xsd:dateTime ;
+        sh:maxCount 1 ;
+        sh:name "Created At" ;
+        sh:description "Task creation timestamp" ;
+    ] .
