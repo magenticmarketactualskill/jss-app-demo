@@ -68,8 +68,8 @@ commit_repo() {
     
     cd "$repo_path"
     
-    # Check if it's a git repository
-    if [ ! -d ".git" ]; then
+    # Check if it's a git repository (handle both .git directory and .git file for submodules)
+    if [ ! -e ".git" ]; then
         print_warning "$repo_name is not a git repository, skipping..."
         cd "$original_dir"
         return 0
