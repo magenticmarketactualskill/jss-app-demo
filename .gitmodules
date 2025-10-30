@@ -13,3 +13,6 @@
 [submodule "jss-component-stimulus"]
 	path = jss-component-stimulus
 	url = https://github.com/laquereric/jss-component-stimulus.git
+[submodule "jss-mocks"]
+	path = jss-mocks
+	url = https://github.com/laquereric/jss-mocks.git
