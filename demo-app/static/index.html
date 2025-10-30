@@ -142,6 +142,12 @@
         <div id="task-form-container" data-controller="task-form" data-task-form-render-component-value="true"
             data-task-form-jss-state-path-value="tasks.newTask" data-task-form-shacl-url-value="./task-shape.ttl">
             <!-- Task form will be rendered here by the TaskForm Juris component -->
+            <div name: 'title', required: true, type: 'string', minLength: 1, maxLength: 100 >Chief<div>
+            <div name: 'description', required: false, type: 'string', maxLength: 500 >a Chief<div>
+            <div name: 'priority', required: true, type: 'string', enum: ['low', 'medium', 'high']  >medium</div>
+            <div name: 'dueDate', required: false, type: 'date'  >1/1/2030<div>
+            <div name: 'completed', required: false, type: 'boolean', default: false >false</div>
+            <div name: 'createdAt', required: false, type: 'dateTime' >10/1/2025</div>
         </div>
 
         <!-- JssStore State Demo -->
