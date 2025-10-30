@@ -1,17 +1,18 @@
 /**
- * TaskForm Component
+ * TaskForm Juris Component
  * 
- * A TypeScript component that generates the task form HTML with SHACL validation.
- * This component encapsulates the form structure and provides methods for rendering
- * and managing the task creation form.
+ * A TypeScript Juris component that generates the task form HTML with SHACL validation.
+ * This component follows the Juris component pattern and integrates with Stimulus controllers.
  */
 
-export interface TaskFormConfig {
+export interface TaskFormProps {
   controllerId?: string;
   showTitle?: boolean;
   showDescription?: boolean;
   titlePlaceholder?: string;
   descriptionPlaceholder?: string;
+  jssStatePath?: string;
+  shaclUrl?: string;
 }
 
 export interface TaskFormField {
@@ -25,45 +26,55 @@ export interface TaskFormField {
   errorTarget?: string;
 }
 
-export class TaskForm {
-  private config: TaskFormConfig;
+export interface JurisContext {
+  getState?: (path: string, defaultValue?: any) => any;
+  setState?: (path: string, value: any) => void;
+  [key: string]: any;
+}
+
+export class TaskFormJurisComponent {
+  private props: TaskFormProps;
+  private context: JurisContext;
   private fields: TaskFormField[];
 
-  constructor(config: TaskFormConfig = {}) {
-    this.config = {
+  constructor(props: TaskFormProps = {}, context: JurisContext = {}) {
+    this.props = {
       controllerId: 'task-form',
       showTitle: true,
       showDescription: true,
       titlePlaceholder: 'Enter task title',
       descriptionPlaceholder: 'Task description',
-      ...config
+      jssStatePath: 'tasks.newTask',
+      shaclUrl: './task-shape.ttl',
+      ...props
     };
-
+    
+    this.context = context;
     this.fields = this.initializeFields();
   }
 
   private initializeFields(): TaskFormField[] {
     const fields: TaskFormField[] = [];
 
-    if (this.config.showTitle) {
+    if (this.props.showTitle) {
       fields.push({
         name: 'title',
         label: 'Task Title *',
         type: 'text',
         required: true,
-        placeholder: this.config.titlePlaceholder,
+        placeholder: this.props.titlePlaceholder,
         target: 'title',
         errorTarget: 'titleError'
       });
     }
 
-    if (this.config.showDescription) {
+    if (this.props.showDescription) {
       fields.push({
         name: 'description',
         label: 'Description',
         type: 'textarea',
         required: false,
-        placeholder: this.config.descriptionPlaceholder,
+        placeholder: this.props.descriptionPlaceholder,
         target: 'description'
       });
     }
@@ -99,8 +110,8 @@ export class TaskForm {
    */
   private renderField(field: TaskFormField): string {
     const { name, label, type, required, placeholder, target, errorTarget, options } = field;
-    const targetAttr = `data-${this.config.controllerId}-target="${target}"`;
-    const errorTargetAttr = errorTarget ? `data-${this.config.controllerId}-target="${errorTarget}"` : '';
+    const targetAttr = `data-${this.props.controllerId}-target="${target}"`;
+    const errorTargetAttr = errorTarget ? `data-${this.props.controllerId}-target="${errorTarget}"` : '';
 
     let inputHtml = '';
 
@@ -141,7 +152,7 @@ export class TaskForm {
    * Renders the complete form buttons
    */
   private renderButtons(): string {
-    const controllerId = this.config.controllerId;
+    const controllerId = this.props.controllerId;
     return `
       <button data-action="click->${controllerId}#validateAndSubmit">Create Task</button>
       <button type="button" class="secondary" data-action="click->${controllerId}#clear">Clear</button>
@@ -149,17 +160,24 @@ export class TaskForm {
   }
 
   /**
-   * Renders the complete task form HTML
+   * Renders the complete task form HTML (Juris component render method)
    */
   render(): string {
     const fieldsHtml = this.fields.map(field => this.renderField(field)).join('');
     const buttonsHtml = this.renderButtons();
-    const controllerId = this.config.controllerId;
+    const controllerId = this.props.controllerId;
+    const jssStatePath = this.props.jssStatePath;
+    const shaclUrl = this.props.shaclUrl;
 
     return `
-      <div data-controller="${controllerId}">
+      <div 
+        data-controller="${controllerId}"
+        data-${controllerId}-jss-state-path-value="${jssStatePath}"
+        data-${controllerId}-shacl-url-value="${shaclUrl}"
+      >
         ${fieldsHtml}
         ${buttonsHtml}
+        <div data-${controllerId}-target="successMessage" style="display: none;" class="success-message"></div>
       </div>
     `;
   }
@@ -173,25 +191,42 @@ export class TaskForm {
         <h2>${title}</h2>
         <p>${description}</p>
         ${this.render()}
-        <div data-${this.config.controllerId}-target="successMessage" style="display: none;" class="success-message"></div>
       </div>
     `;
   }
 
   /**
+   * Progressive enhancement method for existing DOM elements
+   */
+  enhance(element: HTMLElement, context: JurisContext = {}): void {
+    this.context = { ...this.context, ...context };
+    element.innerHTML = this.render();
+  }
+
+  /**
+   * Static factory method to create a Juris component function
+   */
+  static createJurisComponent(): (props: TaskFormProps, context: JurisContext) => string {
+    return (props: TaskFormProps = {}, context: JurisContext = {}) => {
+      const component = new TaskFormJurisComponent(props, context);
+      return component.render();
+    };
+  }
+
+  /**
    * Static method to create and render a basic task form
    */
-  static create(config?: TaskFormConfig): string {
-    const form = new TaskForm(config);
-    return form.render();
+  static create(props?: TaskFormProps): string {
+    const component = new TaskFormJurisComponent(props);
+    return component.render();
   }
 
   /**
    * Static method to create and render a task form with section wrapper
    */
-  static createWithSection(title?: string, description?: string, config?: TaskFormConfig): string {
-    const form = new TaskForm(config);
-    return form.renderWithSection(title, description);
+  static createWithSection(title?: string, description?: string, props?: TaskFormProps): string {
+    const component = new TaskFormJurisComponent(props);
+    return component.renderWithSection(title, description);
   }
 
   /**
@@ -204,8 +239,15 @@ export class TaskForm {
   /**
    * Get form configuration
    */
-  getConfig(): TaskFormConfig {
-    return { ...this.config };
+  getProps(): TaskFormProps {
+    return { ...this.props };
+  }
+
+  /**
+   * Get context
+   */
+  getContext(): JurisContext {
+    return { ...this.context };
   }
 
   /**
@@ -233,5 +275,8 @@ export class TaskForm {
   }
 }
 
+// Create the Juris component function
+export const TaskFormComponent = TaskFormJurisComponent.createJurisComponent();
+
 // Export for use in other modules
-export default TaskForm;
+export default TaskFormJurisComponent;

@@ -1,17 +1,80 @@
 import { Controller } from "@hotwired/stimulus";
+import { TaskFormComponent } from "../components/task-form.js";
 
 export default class extends Controller {
     static targets = ["title", "description", "priority", "dueDate", "titleError", "priorityError", "successMessage"];
+    static values = { 
+        renderComponent: Boolean,
+        jssStatePath: String,
+        shaclUrl: String
+    };
 
     async connect() {
         console.log("TaskFormController connected");
         
+        // Render Juris component if requested
+        if (this.renderComponentValue) {
+            this.renderJurisComponent();
+        }
+        
         // Initialize JSS for task validation
         try {
-            this.TaskJss = await window.Jss.create('./task-shape.ttl');
+            const shaclUrl = this.shaclUrlValue || './task-shape.ttl';
+            this.TaskJss = await window.Jss.create(shaclUrl);
             console.log("Task JSS initialized");
         } catch (error) {
             console.error("Failed to initialize Task JSS:", error);
+        }
+    }
+
+    renderJurisComponent() {
+        try {
+            const props = {
+                controllerId: 'task-form',
+                jssStatePath: this.jssStatePathValue || 'tasks.newTask',
+                shaclUrl: this.shaclUrlValue || './task-shape.ttl'
+            };
+
+            const context = {
+                getState: (path, defaultValue) => {
+                    try {
+                        return window.JssStore[path] || defaultValue;
+                    } catch {
+                        return defaultValue;
+                    }
+                },
+                setState: (path, value) => {
+                    try {
+                        window.JssStore[path](value);
+                    } catch (error) {
+                        console.error('Failed to set state:', error);
+                    }
+                }
+            };
+
+            // Render the Juris component
+            const componentHtml = TaskFormComponent(props, context);
+            const sectionHtml = `
+                <div class="demo-section">
+                    <h2>📋 JSS Validation Demo</h2>
+                    <p>Create a task with SHACL validation:</p>
+                    ${componentHtml}
+                </div>
+            `;
+            
+            this.element.innerHTML = sectionHtml;
+            console.log("✅ TaskForm Juris component rendered");
+            
+        } catch (error) {
+            console.error("Failed to render Juris component:", error);
+            // Fallback to basic HTML
+            this.element.innerHTML = `
+                <div class="demo-section">
+                    <h2>📋 JSS Validation Demo</h2>
+                    <p>Create a task with SHACL validation:</p>
+                    <div class="error">Failed to render component: ${error.message}</div>
+                </div>
+            `;
         }
     }
 

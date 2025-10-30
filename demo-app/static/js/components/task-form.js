@@ -1,46 +1,49 @@
 /**
- * TaskForm Component (JavaScript version)
+ * TaskForm Juris Component (JavaScript version)
  * 
- * A JavaScript component that generates the task form HTML with SHACL validation.
- * This is the JavaScript version of the TypeScript component for browser compatibility.
+ * A JavaScript Juris component that generates the task form HTML with SHACL validation.
+ * This follows the Juris component pattern and integrates with Stimulus controllers.
  */
 
-export class TaskForm {
-  constructor(config = {}) {
-    this.config = {
+export class TaskFormJurisComponent {
+  constructor(props = {}, context = {}) {
+    this.props = {
       controllerId: 'task-form',
       showTitle: true,
       showDescription: true,
       titlePlaceholder: 'Enter task title',
       descriptionPlaceholder: 'Task description',
-      ...config
+      jssStatePath: 'tasks.newTask',
+      shaclUrl: './task-shape.ttl',
+      ...props
     };
-
+    
+    this.context = context;
     this.fields = this.initializeFields();
   }
 
   initializeFields() {
     const fields = [];
 
-    if (this.config.showTitle) {
+    if (this.props.showTitle) {
       fields.push({
         name: 'title',
         label: 'Task Title *',
         type: 'text',
         required: true,
-        placeholder: this.config.titlePlaceholder,
+        placeholder: this.props.titlePlaceholder,
         target: 'title',
         errorTarget: 'titleError'
       });
     }
 
-    if (this.config.showDescription) {
+    if (this.props.showDescription) {
       fields.push({
         name: 'description',
         label: 'Description',
         type: 'textarea',
         required: false,
-        placeholder: this.config.descriptionPlaceholder,
+        placeholder: this.props.descriptionPlaceholder,
         target: 'description'
       });
     }
@@ -76,8 +79,8 @@ export class TaskForm {
    */
   renderField(field) {
     const { name, label, type, required, placeholder, target, errorTarget, options } = field;
-    const targetAttr = `data-${this.config.controllerId}-target="${target}"`;
-    const errorTargetAttr = errorTarget ? `data-${this.config.controllerId}-target="${errorTarget}"` : '';
+    const targetAttr = `data-${this.props.controllerId}-target="${target}"`;
+    const errorTargetAttr = errorTarget ? `data-${this.props.controllerId}-target="${errorTarget}"` : '';
 
     let inputHtml = '';
 
@@ -118,7 +121,7 @@ export class TaskForm {
    * Renders the complete form buttons
    */
   renderButtons() {
-    const controllerId = this.config.controllerId;
+    const controllerId = this.props.controllerId;
     return `
       <button data-action="click->${controllerId}#validateAndSubmit">Create Task</button>
       <button type="button" class="secondary" data-action="click->${controllerId}#clear">Clear</button>
@@ -126,17 +129,24 @@ export class TaskForm {
   }
 
   /**
-   * Renders the complete task form HTML
+   * Renders the complete task form HTML (Juris component render method)
    */
   render() {
     const fieldsHtml = this.fields.map(field => this.renderField(field)).join('');
     const buttonsHtml = this.renderButtons();
-    const controllerId = this.config.controllerId;
+    const controllerId = this.props.controllerId;
+    const jssStatePath = this.props.jssStatePath;
+    const shaclUrl = this.props.shaclUrl;
 
     return `
-      <div data-controller="${controllerId}">
+      <div 
+        data-controller="${controllerId}"
+        data-${controllerId}-jss-state-path-value="${jssStatePath}"
+        data-${controllerId}-shacl-url-value="${shaclUrl}"
+      >
         ${fieldsHtml}
         ${buttonsHtml}
+        <div data-${controllerId}-target="successMessage" style="display: none;" class="success-message"></div>
       </div>
     `;
   }
@@ -150,25 +160,42 @@ export class TaskForm {
         <h2>${title}</h2>
         <p>${description}</p>
         ${this.render()}
-        <div data-${this.config.controllerId}-target="successMessage" style="display: none;" class="success-message"></div>
       </div>
     `;
   }
 
   /**
+   * Progressive enhancement method for existing DOM elements
+   */
+  enhance(element, context = {}) {
+    this.context = { ...this.context, ...context };
+    element.innerHTML = this.render();
+  }
+
+  /**
+   * Static factory method to create a Juris component function
+   */
+  static createJurisComponent() {
+    return (props = {}, context = {}) => {
+      const component = new TaskFormJurisComponent(props, context);
+      return component.render();
+    };
+  }
+
+  /**
    * Static method to create and render a basic task form
    */
-  static create(config) {
-    const form = new TaskForm(config);
-    return form.render();
+  static create(props) {
+    const component = new TaskFormJurisComponent(props);
+    return component.render();
   }
 
   /**
    * Static method to create and render a task form with section wrapper
    */
-  static createWithSection(title, description, config) {
-    const form = new TaskForm(config);
-    return form.renderWithSection(title, description);
+  static createWithSection(title, description, props) {
+    const component = new TaskFormJurisComponent(props);
+    return component.renderWithSection(title, description);
   }
 
   /**
@@ -181,8 +208,15 @@ export class TaskForm {
   /**
    * Get form configuration
    */
-  getConfig() {
-    return { ...this.config };
+  getProps() {
+    return { ...this.props };
+  }
+
+  /**
+   * Get context
+   */
+  getContext() {
+    return { ...this.context };
   }
 
   /**
@@ -210,5 +244,8 @@ export class TaskForm {
   }
 }
 
+// Create the Juris component function
+export const TaskFormComponent = TaskFormJurisComponent.createJurisComponent();
+
 // Export for use in other modules
-export default TaskForm;
+export default TaskFormJurisComponent;

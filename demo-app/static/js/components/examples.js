@@ -1,51 +1,62 @@
 /**
- * TaskForm Component Usage Examples
+ * TaskForm Juris Component Usage Examples
  * 
- * This file demonstrates various ways to use the TaskForm component
+ * This file demonstrates various ways to use the TaskForm Juris component
  */
 
-import TaskForm from './task-form.js';
+import TaskFormJurisComponent, { TaskFormComponent } from './task-form.js';
 
-// Example 1: Basic usage
+// Example 1: Basic usage with Juris component
 export function createBasicTaskForm() {
-    const form = new TaskForm();
-    return form.render();
+    return TaskFormComponent();
 }
 
-// Example 2: Custom configuration
+// Example 2: Custom configuration with Juris component
 export function createCustomTaskForm() {
-    const form = new TaskForm({
+    const props = {
         controllerId: 'custom-task-form',
         titlePlaceholder: 'What needs to be done?',
         descriptionPlaceholder: 'Add more details...',
-        showDescription: true
-    });
-    return form.render();
+        showDescription: true,
+        jssStatePath: 'tasks.custom',
+        shaclUrl: './task-shape.ttl'
+    };
+    
+    const context = {
+        getState: (path, defaultValue) => defaultValue,
+        setState: (path, value) => console.log('Set state:', path, value)
+    };
+    
+    return TaskFormComponent(props, context);
 }
 
 // Example 3: Minimal form (title and priority only)
 export function createMinimalTaskForm() {
-    const form = new TaskForm({
+    const props = {
         showDescription: false,
-        titlePlaceholder: 'Quick task...'
-    });
-    return form.render();
+        titlePlaceholder: 'Quick task...',
+        jssStatePath: 'tasks.quick'
+    };
+    return TaskFormComponent(props);
 }
 
 // Example 4: Form with section wrapper
 export function createTaskFormWithSection() {
-    return TaskForm.createWithSection(
+    return TaskFormJurisComponent.createWithSection(
         '✨ Create New Task',
-        'Fill out the form below to add a new task to your list:'
+        'Fill out the form below to add a new task to your list:',
+        { jssStatePath: 'tasks.newWithSection' }
     );
 }
 
 // Example 5: Dynamic form modification
 export function createDynamicTaskForm() {
-    const form = new TaskForm();
+    const component = new TaskFormJurisComponent({
+        jssStatePath: 'tasks.dynamic'
+    });
     
     // Add a custom field
-    form.addField({
+    component.addField({
         name: 'category',
         label: 'Category',
         type: 'select',
@@ -61,36 +72,38 @@ export function createDynamicTaskForm() {
     });
     
     // Update existing field
-    form.updateField('title', {
+    component.updateField('title', {
         placeholder: 'Enter a descriptive task title...'
     });
     
-    return form.render();
+    return component.render();
 }
 
 // Example 6: Multiple forms with different configurations
 export function createMultipleForms() {
-    const quickForm = new TaskForm({
+    const quickFormHtml = TaskFormComponent({
         controllerId: 'quick-task-form',
         showDescription: false,
-        titlePlaceholder: 'Quick task...'
+        titlePlaceholder: 'Quick task...',
+        jssStatePath: 'tasks.quick'
     });
     
-    const detailedForm = new TaskForm({
+    const detailedFormHtml = TaskFormComponent({
         controllerId: 'detailed-task-form',
         titlePlaceholder: 'Detailed task title...',
-        descriptionPlaceholder: 'Provide comprehensive details...'
+        descriptionPlaceholder: 'Provide comprehensive details...',
+        jssStatePath: 'tasks.detailed'
     });
     
     return `
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
             <div>
                 <h3>Quick Task</h3>
-                ${quickForm.render()}
+                ${quickFormHtml}
             </div>
             <div>
                 <h3>Detailed Task</h3>
-                ${detailedForm.render()}
+                ${detailedFormHtml}
             </div>
         </div>
     `;
@@ -98,13 +111,14 @@ export function createMultipleForms() {
 
 // Example 7: Form inspection and debugging
 export function inspectTaskForm() {
-    const form = new TaskForm();
+    const component = new TaskFormJurisComponent({ jssStatePath: 'tasks.inspect' });
     
-    console.log('Form Configuration:', form.getConfig());
-    console.log('Form Fields:', form.getFields());
+    console.log('Form Props:', component.getProps());
+    console.log('Form Context:', component.getContext());
+    console.log('Form Fields:', component.getFields());
     
     // Log field details
-    form.getFields().forEach(field => {
+    component.getFields().forEach(field => {
         console.log(`Field: ${field.name}`, {
             label: field.label,
             type: field.type,
@@ -113,20 +127,21 @@ export function inspectTaskForm() {
         });
     });
     
-    return form.render();
+    return component.render();
 }
 
 // Example 8: Conditional form rendering
 export function createConditionalTaskForm(userRole = 'user') {
-    const config = {
-        showDescription: userRole === 'admin' || userRole === 'manager'
+    const props = {
+        showDescription: userRole === 'admin' || userRole === 'manager',
+        jssStatePath: `tasks.${userRole}`
     };
     
-    const form = new TaskForm(config);
+    const component = new TaskFormJurisComponent(props);
     
     // Add role-specific fields
     if (userRole === 'admin') {
-        form.addField({
+        component.addField({
             name: 'assignee',
             label: 'Assign To',
             type: 'select',
@@ -141,7 +156,7 @@ export function createConditionalTaskForm(userRole = 'user') {
         });
     }
     
-    return form.renderWithSection(
+    return component.renderWithSection(
         `📋 Task Form (${userRole})`,
         `Create a new task with ${userRole} permissions:`
     );
@@ -170,7 +185,7 @@ export function renderExamples() {
 
 // Make examples available globally for testing
 if (typeof window !== 'undefined') {
-    window.TaskFormExamples = {
+    window.TaskFormJurisExamples = {
         createBasicTaskForm,
         createCustomTaskForm,
         createMinimalTaskForm,
@@ -179,6 +194,8 @@ if (typeof window !== 'undefined') {
         createMultipleForms,
         inspectTaskForm,
         createConditionalTaskForm,
-        renderExamples
+        renderExamples,
+        TaskFormComponent,
+        TaskFormJurisComponent
     };
 }
